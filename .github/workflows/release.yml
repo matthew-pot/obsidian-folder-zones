@@ -1,0 +1,61 @@
+name: Release
+
+# タグ（例：0.2.0）を push すると、検査とビルドをして、証明付きのファイルを成果物 release-assets に置く。
+# リリースは、それをダウンロードして所有者のアカウントで作る（gh run download → gh release create）。
+on:
+  push:
+    tags: ["*"]
+
+permissions:
+  contents: read
+  # ビルド元を証明する（artifact attestations）ため
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Check that the tag matches the versions
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          manifest=$(node -p "require('./manifest.json').version")
+          pkg=$(node -p "require('./package.json').version")
+          listed=$(node -p "require('./versions.json')['$tag'] ?? ''")
+          echo "tag=$tag manifest=$manifest package=$pkg versions.json=$listed"
+          if [ "$tag" != "$manifest" ] || [ "$tag" != "$pkg" ]; then
+            echo "::error::The tag ($tag) must equal manifest.json ($manifest) and package.json ($pkg)."
+            exit 1
+          fi
+          if [ -z "$listed" ]; then
+            echo "::error::versions.json has no entry for $tag."
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run lint:rules
+      - run: npm test
+      - run: npm run build
+      - run: npm run lint:names
+      - name: Attest the release assets
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+      - name: Keep the release assets for download
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: |
+            main.js
+            manifest.json
+            styles.css
+          if-no-files-found: error
