@@ -106,7 +106,7 @@ export function frozenBanners(ctl: Ctl): void {
     if (had?.getAttribute("data-rev") === rev) continue;
     had?.remove();
     const bar = createDiv({ cls: "folder-zones-bar", attr: { "data-rev": rev } });
-    bar.createSpan({ text: t(o.stub ? "panel.stub" : "archive.embedNow") });
+    bar.createSpan({ cls: "folder-zones-bar-text", text: t(o.stub ? "panel.stub" : "archive.embedNow") });
     bar.createEl("button", { text: t("archive.openView") }).addEventListener("click", () => void ctl.openArchive(o.id, rev, view.leaf));
     view.contentEl.before(bar);
   }

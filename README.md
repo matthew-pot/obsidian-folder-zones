@@ -16,7 +16,7 @@ Archive what is finished. Archived notes are read-only, and you can take them ou
 
 ![Archive what is finished. Archived notes are read-only, and you can take them out again at any time.](assets/archive.gif)
 
-> Status: 0.1.0, not yet tried on phones or with real sync services. Back up your vault first. See [CHANGELOG.md](CHANGELOG.md).
+> Status: 0.1.1, not yet tried on phones or with real sync services. Back up your vault first. See [CHANGELOG.md](CHANGELOG.md).
 
 ## The zones
 

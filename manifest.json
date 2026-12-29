@@ -1,7 +1,7 @@
 {
   "id": "folder-zones",
   "name": "Folder Zones",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minAppVersion": "1.8.7",
   "description": "Sort folders and notes by the PARA method: drag them between Projects, Areas, Resources, and Archives while your files stay where they are.",
   "author": "Matthew (matthew-pot)",

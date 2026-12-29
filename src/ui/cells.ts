@@ -25,15 +25,19 @@ export function badgeText(b: Badge): { text: string; cls: string; icon?: string 
   }
 }
 /** 名前のすぐ横に出す期限の日付。残りの日数は putBadges が出す */
-export function putDue(el: HTMLElement, r: Row): void {
+export function putDue(el: HTMLElement, name: HTMLElement, r: Row, z: Zones): void {
   const due = dueOf(r);
-  if (due !== null) el.createSpan({ cls: "folder-zones-due", text: day(due) });
+  if (due === null) return;
+  const left = leftOf(z, r);
+  name.addClass("is-dated");
+  el.createSpan({ cls: `folder-zones-due ${left ? badgeText(left).cls : ""}`, text: day(due) });
 }
+const leftOf = (z: Zones, r: Row): Badge | undefined => (r.item ? badges(z, r.item).find((b) => b.kind === "left" || b.kind === "today" || b.kind === "overdue") : undefined);
 /** 読み上げと、切れた名前や隠れた期限を見せる説明に使う。z を渡すと、残りの日数も添える */
 export function labelOf(r: Row, z?: Zones): string {
   const due = dueOf(r);
   if (due === null) return nameOf(r);
-  const left = z && r.item ? badges(z, r.item).find((b) => b.kind === "left" || b.kind === "today" || b.kind === "overdue") : undefined;
+  const left = z ? leftOf(z, r) : undefined;
   return left ? t("name.dueLeft", { name: nameOf(r), date: day(due), left: badgeText(left).text }) : t("name.due", { name: nameOf(r), date: day(due) });
 }
 export function putBadges(el: HTMLElement, z: Zones, r: Row, tile = false): void {

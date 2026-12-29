@@ -16,7 +16,7 @@ Arquive o que já terminou. As notas arquivadas são somente leitura, e você po
 
 ![Arquive o que já terminou. As notas arquivadas são somente leitura, e você pode tirá-las de lá a qualquer momento.](assets/archive.gif)
 
-> Situação: 0.1.0, ainda não testado em celulares nem com serviços de sincronização reais. Faça antes um backup do seu cofre. Consulte [CHANGELOG.md](CHANGELOG.md).
+> Situação: 0.1.1, ainda não testado em celulares nem com serviços de sincronização reais. Faça antes um backup do seu cofre. Consulte [CHANGELOG.md](CHANGELOG.md).
 
 ## As zonas
 

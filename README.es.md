@@ -16,7 +16,7 @@ Archiva lo que ya terminaste. Las notas archivadas son de solo lectura y puedes 
 
 ![Archiva lo que ya terminaste. Las notas archivadas son de solo lectura y puedes sacarlas en cualquier momento.](assets/archive.gif)
 
-> Estado: 0.1.0, aún sin probar en celulares ni con servicios de sincronización reales. Haz primero una copia de seguridad de tu bóveda. Consulta [CHANGELOG.md](CHANGELOG.md).
+> Estado: 0.1.1, aún sin probar en celulares ni con servicios de sincronización reales. Haz primero una copia de seguridad de tu bóveda. Consulta [CHANGELOG.md](CHANGELOG.md).
 
 ## Las zonas
 

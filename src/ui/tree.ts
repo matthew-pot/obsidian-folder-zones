@@ -50,7 +50,7 @@ export class TreeView extends ItemView {
       if (this.list) this.list.el.scrollTop = 0;
       this.render();
     };
-    input.addEventListener("input", (e) => (e as InputEvent).isComposing || apply());
+    input.addEventListener("input", (e: Event & { isComposing?: boolean }) => e.isComposing || apply());
     input.addEventListener("compositionend", apply);
     const b = head.createEl("button", { cls: "clickable-icon", attr: { "aria-label": t("view") } });
     setIcon(b, "sliders-horizontal");

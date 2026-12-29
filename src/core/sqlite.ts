@@ -40,7 +40,7 @@ export function loadSqlite(): Promise<Sqlite> {
     };
     // 制約違反は想定内で、Rejection として扱う。同じことを console に出させない
     const silent = () => undefined;
-    const scope = globalThis as { sqlite3ApiConfig?: object };
+    const scope = window as { sqlite3ApiConfig?: object };
     const before = scope.sqlite3ApiConfig;
     scope.sqlite3ApiConfig = { warn: silent, error: silent, log: silent, debug: silent };
     try {

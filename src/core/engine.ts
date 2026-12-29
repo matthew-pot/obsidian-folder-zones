@@ -6,7 +6,7 @@ import { STORE } from "./paths";
 import { NeedsUpdate, QUIET, Reducer, Rejection } from "./reducer";
 import { DDL, TRIGGERS } from "./schema";
 import { Db } from "./sqlite";
-import { DAY, RULES, type LoggedOp, type Op, type OpArgs, type OpType, type Seen, type State } from "./types";
+import { DAY, RULES, type LoggedOp, type Op, type OpArgs, type OpType, type Seen } from "./types";
 import { canonical, fromUtf8, Mutex, randomBytes, toHex, utf8 } from "./util";
 import { compress, decompress, GENERATION, loadZstd } from "./zstd";
 

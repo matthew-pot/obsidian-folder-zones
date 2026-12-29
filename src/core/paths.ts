@@ -34,10 +34,10 @@ export function uniquePath(dir: string, name: string, ext: string, exists: (path
     if (!exists(p.toLowerCase())) return p;
   }
 }
-/** 同期で届いたパスを使う前の検査（§10.4） */
-export function isSafePath(p: unknown, configDir = ".obsidian"): p is string {
+/** 同期で届いたパスを使う前の検査（§10.4）。ドットで始まる場所は、設定フォルダがどんな名前でも扱わない */
+export function isSafePath(p: unknown): p is string {
   if (typeof p !== "string" || !p || p.length > 4096) return false;
   if (p.startsWith("/") || p.includes("\0") || p.includes("\\") || /^[a-z]:/i.test(p)) return false;
-  if (p.split("/").some((x) => x === ".." || x === "." || x === "")) return false;
-  return !isInside(p.toLowerCase(), configDir.toLowerCase()) && !isInside(p.toLowerCase(), STORE);
+  if (p.split("/").some((x) => x === "" || x.startsWith("."))) return false;
+  return !isInside(p.toLowerCase(), STORE);
 }

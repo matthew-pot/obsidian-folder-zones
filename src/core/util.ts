@@ -53,7 +53,7 @@ export function canonical(v: unknown): string {
 }
 
 export function randomBytes(n: number): Uint8Array {
-  return globalThis.crypto.getRandomValues(new Uint8Array(n));
+  return window.crypto.getRandomValues(new Uint8Array(n));
 }
 function formatUuid(b: Uint8Array, version: number): string {
   b[6] = ((b[6] ?? 0) & 0x0f) | (version << 4);

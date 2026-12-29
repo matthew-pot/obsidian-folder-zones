@@ -105,7 +105,7 @@ describe("パス（§2.1、§10.4）", () => {
     expect(uniquePath("Notes", "Bread", "md", (p) => ["notes/bread.md", "notes/bread-2.md"].includes(p))).toBe("Notes/Bread-3.md");
   });
   it("Vault の外や設定の中を指すパスを拒む", () => {
-    for (const p of ["../a.md", "/a.md", "a/../../b", "C:/a", "a\\b", ".obsidian/app.json", ".OBSIDIAN/x", "_folder-zones/oplog/x", "a//b", "", null]) expect(isSafePath(p)).toBe(false);
+    for (const p of ["../a.md", "/a.md", "a/../../b", "C:/a", "a\\b", ".obsidian/app.json", ".OBSIDIAN/x", ".settings/app.json", "Notes/.hidden/a.md", "_folder-zones/oplog/x", "a//b", "", null]) expect(isSafePath(p)).toBe(false);
     expect(isSafePath("Notes/a.md")).toBe(true);
     expect([isInside("ab/c", "a"), isInside("a/c", "a")]).toEqual([false, true]);
   });

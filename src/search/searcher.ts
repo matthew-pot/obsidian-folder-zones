@@ -26,7 +26,7 @@ export class Searcher {
   private again = false;
   progress = { done: 0, total: 0 };
   private last: { teams: Map<string, "A" | "B">; done: boolean } | null = null;
-  constructor(private readonly z: Zones, private readonly blobs: BlobStore, private readonly pause: () => Promise<void> = () => new Promise((r) => setTimeout(r))) {}
+  constructor(private readonly z: Zones, private readonly blobs: BlobStore, private readonly pause: () => Promise<void> = () => new Promise((r) => window.setTimeout(r))) {}
 
   async open(): Promise<void> {
     const image = await this.blobs.get("search").catch(() => null);

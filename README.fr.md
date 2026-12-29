@@ -16,7 +16,7 @@ Archivez ce qui est terminé. Les notes archivées sont en lecture seule, et vou
 
 ![Archivez ce qui est terminé. Les notes archivées sont en lecture seule, et vous pouvez les ressortir à tout moment.](assets/archive.gif)
 
-> État : 0.1.0, pas encore essayé sur téléphone ni avec de vrais services de synchronisation. Sauvegardez d’abord votre coffre. Voir [CHANGELOG.md](CHANGELOG.md).
+> État : 0.1.1, pas encore essayé sur téléphone ni avec de vrais services de synchronisation. Sauvegardez d’abord votre coffre. Voir [CHANGELOG.md](CHANGELOG.md).
 
 ## Les zones
 

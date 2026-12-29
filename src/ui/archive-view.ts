@@ -100,7 +100,7 @@ export class ArchiveView extends ItemView {
     refreshTitle(this);
     const bar = el.createDiv({ cls: "folder-zones-bar" });
     setIcon(bar.createSpan(), "lock");
-    const note = bar.createSpan();
+    const note = bar.createSpan({ cls: "folder-zones-bar-text" });
     this.banner = () => note.setText(t("archive.banner", { at: era ? day(era.at) : "" }));
     this.banner();
     const add = (text: string, run: () => unknown): void => bar.createEl("button", { text }).addEventListener("click", () => void run());

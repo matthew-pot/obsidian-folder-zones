@@ -250,7 +250,7 @@ export async function recover(z: Zones, o: Obj, to?: string): Promise<boolean> {
   const m = o.frozen_hash ? await z.manifest(o.frozen_hash) : null;
   if (!m) return false;
   const path = to ?? m.path;
-  if (!isSafePath(path, z.host.configDir) || z.host.entry(path)) return false;
+  if (!isSafePath(path) || z.host.entry(path)) return false;
   const body = await z.cas.getContent(m.body);
   if (!body) return false;
   await z.host.write(path, isNote(path) ? joinNote(z, { ...m.fm, [K.id]: o.id }, body) : body);
@@ -533,11 +533,11 @@ export async function forkArchive(z: Zones, o: Obj, gate: GateInput): Promise<{ 
     const from = dirname(root.m.path);
     const to = dirname(made.path);
     for (const c of contents.slice(1)) {
-      const dest = isInside(c.m.path, from) && isSafePath(c.m.path, z.host.configDir) ? to + c.m.path.slice(from.length) : `${to}/${basename(c.m.path)}`;
+      const dest = isInside(c.m.path, from) && isSafePath(c.m.path) ? to + c.m.path.slice(from.length) : `${to}/${basename(c.m.path)}`;
       await z.host.write(dest, joinNote(z, c.m.fm, c.body));
     }
     for (const x of root.m.ext ?? []) {
-      const data = isInside(x.path, from) && isSafePath(x.path, z.host.configDir) ? await z.cas.getContent(x) : null;
+      const data = isInside(x.path, from) && isSafePath(x.path) ? await z.cas.getContent(x) : null;
       if (data) await z.host.write(to + x.path.slice(from.length), data);
     }
     z.scan();

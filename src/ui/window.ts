@@ -261,9 +261,9 @@ export class WindowView extends ItemView {
     const tools = head.createDiv({ cls: "folder-zones-tools" });
     if (place.kind !== "conflicts") {
       const input = tools.createEl("input", { type: "search", placeholder: t("filter"), value: this.filter, cls: `folder-zones-filter${count > MANY ? " is-useful" : ""}`, attr: { "aria-label": t("filter") } });
-      input.addEventListener("input", (e) => {
+      input.addEventListener("input", (e: Event & { isComposing?: boolean }) => {
         this.filter = input.value;
-        if (!(e as InputEvent).isComposing) this.narrow();
+        if (!e.isComposing) this.narrow();
       });
       input.addEventListener("compositionend", () => this.narrow());
       input.addEventListener("keydown", (e) => {

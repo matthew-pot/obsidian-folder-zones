@@ -45,7 +45,7 @@ body {
 .folder-zones-acts { display: flex; flex-wrap: wrap; gap: var(--size-4-1); }
 .folder-zones-acts button { height: 26px; padding: 0 var(--size-4-2); font-size: var(--font-ui-smaller); }
 .folder-zones-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-4-2); padding: var(--size-4-2) var(--size-4-3); background: var(--background-secondary); border-bottom: 1px solid var(--background-modifier-border); font-size: var(--font-ui-small); }
-.folder-zones-bar > span:nth-child(-n + 2):not(:has(svg)) { flex: 1; min-width: 12em; }
+.folder-zones-bar > .folder-zones-bar-text { flex: 1; min-width: 12em; }
 :is(button, div, span).folder-zones-undo:not(.clickable-icon) { height: 24px; margin-inline-start: var(--size-4-2); }
 .folder-zones-remind { display: flex; flex-direction: column; gap: var(--size-4-1); min-width: 220px; max-height: 50vh; overflow-y: auto; }
 .folder-zones-remind-row { display: flex; align-items: center; gap: var(--size-4-1); }
@@ -56,7 +56,7 @@ body {
 .folder-zones-remind-row.is-overdue .folder-zones-remind-text { color: var(--text-error); opacity: 1; }
 .folder-zones-remind-row > .clickable-icon { flex: none; color: inherit; }
 button.folder-zones-mini.folder-zones-remind-open:not(.clickable-icon) { width: 100%; height: auto; min-height: 28px; justify-content: flex-start; white-space: normal; text-align: start; }
-.folder-zones-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.folder-zones-live { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
 .folder-zones-hint { position: absolute; z-index: var(--layer-popover); bottom: var(--size-4-4); left: 50%; max-width: 80%; padding: var(--size-4-1) var(--size-4-3); border-radius: var(--radius-m); background: var(--background-modifier-message); color: var(--text-normal); font-size: var(--font-ui-small); box-shadow: var(--shadow-s); translate: -50% 0; visibility: hidden; pointer-events: none; }
 .folder-zones-hint.is-shown { visibility: visible; }
 .folder-zones-hint.is-refused { color: var(--text-error); }
@@ -167,7 +167,7 @@ button.folder-zones-trash:not(.clickable-icon).is-drop { box-shadow: 0 0 0 2px v
 .is-row .folder-zones-cell { height: 100%; border-radius: 0; }
 .is-row .folder-zones-icon > svg { width: 16px; height: 16px; }
 .is-row .folder-zones-name { flex: 1; min-width: 6em; }
-.is-row .folder-zones-name:has(+ .folder-zones-due) { flex: 0 1 auto; min-width: 3em; }
+.is-row .folder-zones-name.is-dated { flex: 0 1 auto; min-width: 3em; }
 .is-row .folder-zones-due { margin-inline-end: auto; }
 .folder-zones-twist { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; margin-inline: -4px; color: var(--icon-color); }
 .folder-zones-twist svg { width: 12px; height: 12px; }
@@ -259,7 +259,7 @@ button.folder-zones-move:not(.clickable-icon).is-here { box-shadow: inset 0 0 0 
 .folder-zones-diff .is-removed { background: rgba(var(--color-red-rgb), 0.2); }
 
 /* 記録のフォルダは、標準のファイル一覧に出さない */
-.nav-folder:has(> .nav-folder-title[data-path="_folder-zones"]) { display: none; }
+.nav-folder-title[data-path="_folder-zones"], .nav-folder-title[data-path="_folder-zones"] + .nav-folder-children { display: none; }
 
 /* モバイル */
 .is-mobile .is-tiles .folder-zones-cell { width: 88px; height: 108px; }
@@ -316,11 +316,11 @@ body:not(.is-mobile) .mod-right-split > .workspace-tabs:last-of-type .folder-zon
 @container folder-zones-shelf (max-width: 300px) {
   .folder-zones-home .folder-zones-mini > .folder-zones-name { flex: 0 1000 auto; min-width: 6em; }
   .folder-zones-home .folder-zones-mini > .folder-zones-sub { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
-  .folder-zones-home .folder-zones-mini > .folder-zones-name:has(+ .folder-zones-due) { min-width: 0; }
+  .folder-zones-home .folder-zones-mini > .folder-zones-name.is-dated { min-width: 0; }
   .folder-zones-home .folder-zones-mini > .folder-zones-due { margin-inline-start: auto; }
   .folder-zones-home .folder-zones-mini > .folder-zones-due + .folder-zones-sub { display: none; }
-  .folder-zones-home .folder-zones-mini:has(.folder-zones-badge.is-soon) > .folder-zones-due { color: var(--text-warning); }
-  .folder-zones-home .folder-zones-mini:has(.folder-zones-badge.is-overdue) > .folder-zones-due { color: var(--text-error); }
+  .folder-zones-home .folder-zones-mini > .folder-zones-due.is-soon { color: var(--text-warning); }
+  .folder-zones-home .folder-zones-mini > .folder-zones-due.is-overdue { color: var(--text-error); }
 }
 @container folder-zones-shelf (max-width: 170px) {
   .folder-zones-home .folder-zones-mini > :is(.folder-zones-sub, .folder-zones-due) { display: none; }

@@ -63,7 +63,7 @@ export class PanelView extends ItemView {
     this.list = this.results.createDiv({ cls: "folder-zones-hits", attr: { role: "listbox" } });
     const foot = el.createDiv({ cls: "folder-zones-ask" });
     this.input = foot.createEl("input", { type: "text", placeholder: t("panel.placeholder"), attr: { "aria-label": t("panel.placeholder"), role: "combobox", "aria-expanded": "false", spellcheck: "false" } });
-    this.input.addEventListener("input", (e) => (e as InputEvent).isComposing || this.typed());
+    this.input.addEventListener("input", (e: Event & { isComposing?: boolean }) => e.isComposing || this.typed());
     this.input.addEventListener("compositionend", () => this.typed());
     this.input.addEventListener("keydown", (e) => this.key(e));
     this.detail.addEventListener("focusout", () => {

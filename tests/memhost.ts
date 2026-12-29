@@ -143,6 +143,10 @@ export async function vault(clock: Clock, rng: Rng, settings: Partial<Settings> 
   await z.open();
   return { z, host, io, clock, base: new Map(), notices };
 }
+const set = (v: Vault, p: string, data: string | null): void => {
+  if (data === null) v.host.files.delete(p);
+  else v.host.put(p, data);
+};
 /** ファイル同期の模擬。前回の同期から変わった側を写し、両方が変わっていれば競合コピーを残す */
 export function syncFiles(a: Vault, b: Vault): void {
   const key = (v: Vault, p: string): string | null => (v.host.files.has(p) ? v.host.text(p) : null);
@@ -151,15 +155,21 @@ export function syncFiles(a: Vault, b: Vault): void {
     const [x, y, o] = [key(a, p), key(b, p), base.get(p) ?? null];
     let now = x;
     if (x !== y) {
-      if (y === o) x === null ? b.host.files.delete(p) : b.host.put(p, x);
-      else if (x === o) y === null ? a.host.files.delete(p) : a.host.put(p, y), (now = y);
+      if (y === o) set(b, p, x);
+      else if (x === o) {
+        set(a, p, y);
+        now = y;
+      }
       else if (x !== null && y !== null) {
         b.host.put(p, x);
         const copy = p.replace(/(\.\w+)$/, " 2$1");
         a.host.put(copy, y);
         b.host.put(copy, y);
         base.set(copy, y);
-      } else x === null ? a.host.put(p, y ?? "") : b.host.put(p, x), (now = x ?? y);
+      } else {
+        now = x ?? y;
+        set(x === null ? a : b, p, now);
+      }
     }
     if (now === null) base.delete(p);
     else base.set(p, now);

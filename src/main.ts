@@ -68,7 +68,7 @@ export default class FolderZonesPlugin extends Plugin {
     this.db = new LocalDb(window);
     const local = new VaultLocal(this.app);
     this.z = new Zones({ host: this.host, io: new AdapterIO(this.app), local, bulk: this.db.small, settings: this.settings, readme: README });
-    this.search = new Searcher(this.z, this.db, () => new Promise((r) => window.setTimeout(r)));
+    this.search = new Searcher(this.z, this.db);
     const shell: Shell = {
       app: this.app, z: this.z, search: this.search,
       saveSettings: () => this.saveSettings(),

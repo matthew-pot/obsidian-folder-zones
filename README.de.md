@@ -16,7 +16,7 @@ Archiviere, was abgeschlossen ist. Archivierte Notizen sind schreibgeschützt, u
 
 ![Archiviere, was abgeschlossen ist. Archivierte Notizen sind schreibgeschützt, und du kannst sie jederzeit wieder herausnehmen.](assets/archive.gif)
 
-> Stand: 0.1.0, noch nicht auf Smartphones oder mit echten Synchronisationsdiensten erprobt. Erstelle zuerst ein Backup deines Vaults. Siehe [CHANGELOG.md](CHANGELOG.md).
+> Stand: 0.1.1, noch nicht auf Smartphones oder mit echten Synchronisationsdiensten erprobt. Erstelle zuerst ein Backup deines Vaults. Siehe [CHANGELOG.md](CHANGELOG.md).
 
 ## Die Zonen
 

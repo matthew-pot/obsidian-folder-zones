@@ -226,7 +226,7 @@ export class ListPane implements Pane {
     }
     putIcon(el, c.row);
     const label = el.createSpan({ cls: "folder-zones-name", text: name });
-    if (!tile) putDue(el, c.row);
+    if (!tile) putDue(el, label, c.row, this.ctl.z);
     if (tile || this.o.tree) {
       label.ariaLabel = labelOf(c.row);
       label.setAttr("data-tooltip-position", "top");
@@ -522,7 +522,9 @@ export class ListPane implements Pane {
     if (!rows.length || e.shiftKey) return;
     if (e.key.toLowerCase() === "m") return done(), void ctl.moveDialog(rows, loc);
     const zone = zones[e.key];
-    if (zone) done(), void ctl.toZone(rows, zone, loc);
+    if (!zone) return;
+    done();
+    void ctl.toZone(rows, zone, loc);
   }
   private vertical(dir: 1 | -1, go: (n: number) => void): void {
     const li = this.lines.findIndex((l) => l.cells.some((c) => c.key === this.focused));

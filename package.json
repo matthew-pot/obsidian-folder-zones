@@ -1,6 +1,6 @@
 {
   "name": "obsidian-folder-zones",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Sort folders and notes by the PARA method: drag them between Projects, Areas, Resources, and Archives while your files stay where they are.",
   "main": "main.js",
   "private": true,

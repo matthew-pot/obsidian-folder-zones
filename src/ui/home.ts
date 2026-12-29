@@ -255,7 +255,7 @@ export class HomeView extends ItemView implements Pane {
     const z = ctl.z;
     const bar = (text: string, action?: string, run?: () => unknown): void => {
       const d = el.createDiv({ cls: "folder-zones-bar", attr: { role: "status" } });
-      d.createSpan({ text });
+      d.createSpan({ cls: "folder-zones-bar-text", text });
       if (action && run) d.createEl("button", { text: action, cls: "mod-cta" }).addEventListener("click", () => void run());
     };
     if (z.engine.blocked) bar(t("warn.blocked"));
@@ -472,8 +472,7 @@ export class HomeView extends ItemView implements Pane {
     this.rows.set(r.key, r);
     const el = parent.createDiv({ cls: "folder-zones-mini", attr: { "data-key": r.key, role: "button", tabindex: "0", "aria-label": labelOf(r, ctl.z), "data-tooltip-position": "top" } });
     putIcon(el, r);
-    el.createSpan({ text: nameOf(r), cls: "folder-zones-name" });
-    putDue(el, r);
+    putDue(el, el.createSpan({ text: nameOf(r), cls: "folder-zones-name" }), r, ctl.z);
     putBadges(el.createSpan({ cls: "folder-zones-sub" }), ctl.z, r);
     el.draggable = !Platform.isMobile;
     const chosen = (): Row[] => this.chosen();

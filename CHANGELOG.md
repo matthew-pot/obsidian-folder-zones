@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 (2026-12-29)
+
+- The settings of Folder Zones appear in Obsidian’s settings search (Obsidian 1.13 or later).
+- Paths that arrive through sync and point into a hidden folder are always refused, also when Obsidian’s configuration folder has another name.
+- Simpler style rules, so that Obsidian has less to recalculate when the screen changes.
+
 ## 0.1.0 (2026-12-29)
 
 - First version: five zones, home, windows, tree and side panel, references, archives that keep their versions, review, search, trash can, setup, export and removal.
