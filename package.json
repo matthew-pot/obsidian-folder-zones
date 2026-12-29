@@ -17,8 +17,8 @@
   "author": "Matthew (matthew-pot)",
   "license": "MIT",
   "devDependencies": {
-    "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.44.4",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.13",
     "@types/node": "^22.20.7",
     "esbuild": "^0.24.2",
     "eslint": "^9.39.5",
