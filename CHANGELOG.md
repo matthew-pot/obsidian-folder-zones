@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (2027-01-01)
+
+- Give a subfolder its own deadline and reminders, separate from its main folder. It works at any depth in Projects, Areas, Resources and Unsorted: right-click the subfolder, or use the details in the side panel. The date and the days left appear next to its name, and it can be later than the deadline of the main folder.
+- Deadlines of subfolders follow renames and moves made in Obsidian, and pause while the folder is in Archives or the trash can. Once the folder’s contents are permanently deleted, its deadline and reminders are deleted too. If a folder is renamed outside Obsidian, Folder Zones tells you, and you can choose it again in the settings.
+- A folder that holds subfolders with deadlines can be sorted by deadline.
+
 ## 0.1.1 (2026-12-29)
 
 - The settings of Folder Zones appear in Obsidian’s settings search (Obsidian 1.13 or later).

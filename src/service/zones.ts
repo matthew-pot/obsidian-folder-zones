@@ -12,6 +12,7 @@ import type { LoggedOp, Obj, OpenState, ProjectAttrs, ZoneState } from "../core/
 import { canonical, derivedId, hash, isUuid, Mutex, utf8 } from "../core/util";
 import type { FileEntry, Host } from "./host";
 import type { Settings } from "./settings";
+import { canDue, recordOf } from "./subfolders";
 
 /** 先頭のプロパティが読めないノート。識別子を書けないので、登録も凍結もしない */
 export const BAD_YAML = "BAD_YAML";
@@ -41,6 +42,8 @@ export interface Item {
   ref?: { from: string; rel: "DEPENDS_ON" | "GOVERNED_BY" };
   /** 操作は届いたが、ファイルがまだ無い */
   missing?: boolean;
+  /** サブフォルダに付けた期限 */
+  due?: number;
 }
 /** 競合受信箱の1件 */
 export interface Conflict {
@@ -92,6 +95,8 @@ export class Zones {
   private readonly projecting = new Mutex();
   private listeners = new Set<() => void>();
   notify: (n: Notice) => void = () => undefined;
+  /** 設定を変えたとき。まとめて保存する */
+  saveSoon: () => void = () => undefined;
   /** 他端末の操作の投影は、.md が同期で届くのを少し待つ */
   remoteDelay = 60_000;
   readonly pendingRemote = new Map<string, number>();
@@ -328,10 +333,13 @@ export class Zones {
     const root = at.at === "loose" || (f.folder && at.at === "top" && at.sub === "");
     const owner = root ? obj : top ? this.folderObj(top) : null;
     const state = owner && owner.state !== "MEMBER" ? (owner.state) : "INBOX";
-    return {
+    const it: Item = {
       key: f.path, path: f.path, name: (md || f.folder ? obj?.title : "") || (md ? stem(f.path) : basename(f.path)), folder: f.folder, md, obj, state, root, top,
       ctime: f.ctime, mtime: f.mtime, size: f.size,
     };
+    const due = f.folder && !root ? recordOf(this.settings, f.path)?.[1].due : undefined;
+    if (due !== undefined && canDue(this, it)) it.due = due;
+    return it;
   }
   itemAt(path: string): Item | null {
     const own = this.objAt(path);

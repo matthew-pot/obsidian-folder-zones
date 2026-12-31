@@ -22,7 +22,9 @@ import { editorExtensions, frozenBanners, frozenExtensions, guardTasks, isFrozen
 import { HomeView } from "./ui/home";
 import { PanelView } from "./ui/panel";
 import { row } from "./ui/places";
-import { RemindModal, remind } from "./ui/remind";
+import { canDue } from "./service/subfolders";
+import { editDue } from "./ui/due";
+import { RemindModal, ofFolder, ofProject, remind } from "./ui/remind";
 import { SettingsTab } from "./ui/settings-tab";
 import { SetupModal } from "./ui/setup";
 import { TreeView } from "./ui/tree";
@@ -81,6 +83,7 @@ export default class FolderZonesPlugin extends Plugin {
     };
     this.ctl = new Ctl(shell);
     this.z.notify = (n) => this.ctl.notice(n);
+    this.z.saveSoon = () => this.keepOrders();
     const views: [string, (l: WorkspaceLeaf) => HomeView | WindowView | PanelView | TreeView | ArchiveView][] = [
       [HOME, (l) => new HomeView(l, this.ctl, this)], [WINDOW, (l) => new WindowView(l, this.ctl, this)], [PANEL, (l) => new PanelView(l, this.ctl, this)],
       [TREE, (l) => new TreeView(l, this.ctl, this)], [ARCHIVE, (l) => new ArchiveView(l, this.ctl, this)],
@@ -414,7 +417,12 @@ export default class FolderZonesPlugin extends Plugin {
         m.addItem((x) => x.setSection("folder-zones").setTitle(paired("Folder Zones", label)).setIcon("tag").onClick(() => void this.ctl.addTag(rows)));
       }
       const project = rows.length === 1 ? rows[0]?.item?.obj : null;
-      if (project?.state === "PROJECT") m.addItem((x) => x.setSection("folder-zones").setTitle(paired("Folder Zones", t("remind"))).setIcon("alarm-clock").onClick(() => new RemindModal(this.ctl, project).open()));
+      if (project?.state === "PROJECT") m.addItem((x) => x.setSection("folder-zones").setTitle(paired("Folder Zones", t("remind"))).setIcon("alarm-clock").onClick(() => new RemindModal(this.ctl, ofProject(project)).open()));
+      const sub = rows.length === 1 ? rows[0]?.item : null;
+      if (sub && canDue(this.z, sub)) {
+        m.addItem((x) => x.setSection("folder-zones").setTitle(paired("Folder Zones", t(sub.due === undefined ? "due.set" : "due.change"))).setIcon("calendar-plus").onClick(() => void editDue(this.ctl, sub)));
+        m.addItem((x) => x.setSection("folder-zones").setTitle(paired("Folder Zones", t("remind"))).setIcon("alarm-clock").onClick(() => new RemindModal(this.ctl, ofFolder(this.ctl, sub)).open()));
+      }
       m.addItem((x) => x.setSection("folder-zones").setTitle(paired("Folder Zones", t("toTrash"))).setIcon("trash").onClick(() => void this.ctl.trash(rows)));
     };
     this.registerEvent(this.app.workspace.on("file-menu", (m, f) => fill(m, [f])));

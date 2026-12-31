@@ -4,13 +4,13 @@ import { energyAt } from "../core/energy";
 import { splitNote, tagsOf } from "../core/note";
 import { isNote } from "../core/files";
 import { basename, dirname, extname } from "../core/paths";
-import { endOfDay } from "../core/projection";
 import { STATE_ZONE, ZONES, type Obj, type ZoneState } from "../core/types";
 import { fromUtf8, isBlank } from "../core/util";
 import { ZONE_NAME, aside, day, dotted, reason, t } from "../i18n";
 import { rehydrate } from "../service/archive";
 import { staysInTrash, link, setArea, setAttrs } from "../service/moves";
 import { staleOf } from "../service/review";
+import { canDue } from "../service/subfolders";
 import type { Item } from "../service/zones";
 import type { Hit } from "../search/searcher";
 import { snippet } from "../search/tokenize";
@@ -20,7 +20,8 @@ import { refactorDialog } from "./dialogs";
 import { isMod } from "./list";
 import { actionsFor, fillMenu, type Action } from "./menu";
 import { isImage, iconOf, inFolder, locOf, row, ZONE_ICON, type Row } from "./places";
-import { RemindModal, nextText } from "./remind";
+import { changeDue, parseDue } from "./due";
+import { RemindModal, nextText, ofFolder, ofProject, type Subject } from "./remind";
 
 const SHOWN = 50;
 const PREVIEW_LINES = 20;
@@ -450,6 +451,14 @@ export class PanelView extends ItemView {
       return (await ctl.renameTo(i, v)) ? null : reason("OTHER");
     });
     if (o?.state === "PROJECT") this.project(r, o);
+    if (canDue(z, i)) {
+      this.field(t("gate.lease"), i.due === undefined ? "" : isoDay(i.due), { date: true }, async (v) => {
+        const due = v === "" ? null : parseDue(v);
+        if (v !== "" && (due === null || due < z.host.now())) return reason("BAD_LEASE");
+        return (await changeDue(ctl, i, due)) ? null : reason("OTHER");
+      });
+      this.reminder(() => ofFolder(ctl, z.itemAt(i.path) ?? i));
+    }
     this.tags(r, i, !!locked);
     if (o?.state === "AREA") this.links(t("panel.governs", { n: z.model.projectsOf(o.id).length }), z.model.projectsOf(o.id));
     if (o && o.effective === "RESOURCE" && z.model.users(o.id).length) this.usedBy(o);
@@ -470,6 +479,11 @@ export class PanelView extends ItemView {
     if (file) this.file(i);
     this.preview(i);
   }
+  private reminder(of: () => Subject): void {
+    const f = this.detail.createDiv({ cls: "folder-zones-field" });
+    f.createDiv({ text: t("remind"), cls: "folder-zones-label" });
+    f.createEl("button", { text: nextText(this.ctl, of()), cls: "folder-zones-mini folder-zones-remind-open" }).addEventListener("click", () => new RemindModal(this.ctl, of()).open());
+  }
   private project(r: Row, o: Obj): void {
     const { ctl, detail } = this;
     const { z } = ctl;
@@ -483,12 +497,10 @@ export class PanelView extends ItemView {
     };
     this.field(t("gate.exit"), o.exit_criteria ?? "", { multi: true }, (v) => set({ exit_criteria: v.trim() }));
     this.field(t("gate.lease"), o.lease_until === null ? "" : isoDay(o.lease_until), { date: true }, async (v) => {
-      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
-      return m ? set({ lease_until: endOfDay(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) }) : reason("BAD_LEASE");
+      const due = parseDue(v);
+      return due === null ? reason("BAD_LEASE") : set({ lease_until: due });
     });
-    const r0 = detail.createDiv({ cls: "folder-zones-field" });
-    r0.createDiv({ text: t("remind"), cls: "folder-zones-label" });
-    r0.createEl("button", { text: nextText(ctl, o), cls: "folder-zones-mini folder-zones-remind-open" }).addEventListener("click", () => new RemindModal(ctl, z.model.get(o.id) ?? o).open());
+    this.reminder(() => ofProject(z.model.get(o.id) ?? o));
     this.field(t("gate.next"), o.next_step ?? "", {}, (v) => set({ next_step: v.trim() || null }));
     const areas = z.model.live().filter((x) => x.state === "AREA").sort((a, b) => a.title.localeCompare(b.title));
     if (areas.length) {

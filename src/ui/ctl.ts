@@ -359,7 +359,7 @@ export class Ctl {
     for (const p of plans) {
       if (p.gate) {
         const o = p.item.obj;
-        const a = await new GateModal(this.app, z, { naming: false, subject: p.item.name, ...gateFor(o, z.host.now()), renew: p.verb === "unfreeze", area: o ? (z.model.area(o.id)?.id ?? null) : null }).ask();
+        const a = await new GateModal(this.app, z, { naming: false, subject: p.item.name, ...gateFor(o, z.host.now()), ...(p.item.due === undefined ? {} : { lease: p.item.due }), renew: p.verb === "unfreeze", area: o ? (z.model.area(o.id)?.id ?? null) : null }).ask();
         if (!a) return null;
         out.push({ gate: a.gate });
       } else if (p.freeze) {

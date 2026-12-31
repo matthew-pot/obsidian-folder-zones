@@ -122,10 +122,12 @@ export function viewOf(z: Zones, l: Loc, count: number, as?: "folder" | GroupBy)
   return { sort: v.sort ?? d.sort, desc: v.desc ?? d.desc, mode: v.mode ?? (l.kind === "trash" || l.kind === "search" || l.kind === "conflicts" ? "list" : "icon"), group, order, manual: !!own && !own.off };
 }
 export function sortsFor(z: Zones, l: Loc): SortKey[] {
-  const state = l.kind === "zone" || l.kind === "group" ? ZONE_STATE[l.zone] : l.kind === "folder" ? z.itemAt(folderPath(z, l) ?? l.path)?.state : undefined;
+  const path = l.kind === "folder" ? (folderPath(z, l) ?? l.path) : null;
+  const state = l.kind === "zone" || l.kind === "group" ? ZONE_STATE[l.zone] : path !== null ? z.itemAt(path)?.state : undefined;
+  const dated = state === "PROJECT" || (path !== null && inFolder(z, path).some((i) => i.due !== undefined));
   return [
     "name", "mtime", "ctime", "type",
-    ...(state === "PROJECT" ? (["lease"] as SortKey[]) : []), ...(state === "PROJECT" && l.kind === "zone" ? (["energy"] as SortKey[]) : []),
+    ...(dated ? (["lease"] as SortKey[]) : []), ...(state === "PROJECT" && l.kind === "zone" ? (["energy"] as SortKey[]) : []),
     ...(state === "RESOURCE" ? (["refs"] as SortKey[]) : []), ...(state === "ARCHIVE" ? (["archived"] as SortKey[]) : []),
   ];
 }
@@ -138,7 +140,7 @@ export function sortItems(z: Zones, items: Item[], sort: SortKey, desc: boolean)
     switch (sort) {
       case "mtime": return i.mtime || newest(z, i);
       case "ctime": return i.folder && o ? o.created_at : i.ctime || newest(z, i);
-      case "lease": return o?.lease_until ?? Number.MAX_SAFE_INTEGER;
+      case "lease": return dueOf({ key: i.key, item: i }) ?? Number.MAX_SAFE_INTEGER;
       case "energy": return o ? energyAt(o.energy, o.energy_at, now) : 0;
       case "refs": return o ? z.model.users(o.id).length : 0;
       case "archived": return o?.archived_at ?? 0;
@@ -324,8 +326,8 @@ export function ancestors(z: Zones, path: string): { zone: Zone; folders: string
 }
 
 // ---- 印 ----
-/** 進行中の Project の期限。ほかのゾーンのものや、中の項目には無い */
-export const dueOf = (r: Row): number | null => (r.item?.root && r.item.obj?.state === "PROJECT" ? r.item.obj.lease_until : null);
+/** 進行中の Project か、サブフォルダに付けた期限 */
+export const dueOf = (r: Row): number | null => (r.item?.root && r.item.obj?.state === "PROJECT" ? r.item.obj.lease_until : (r.item?.due ?? null));
 export type Badge =
   | { kind: "left" | "overdue" | "projects" | "refs" | "items"; n: number }
   | { kind: "today" | "stale" | "missing" }
@@ -335,14 +337,13 @@ export function badges(z: Zones, i: Item): Badge[] {
   if (i.missing) return [{ kind: "missing" }];
   const o = i.obj;
   if (!i.folder && !i.md && !(i.root && i.obj && i.state !== "INBOX")) return [{ kind: "ext", text: extname(i.path) }];
-  if (!i.root) return i.folder ? [{ kind: "items", n: inFolder(z, i.path).length }] : [];
+  const now = z.host.now();
+  // 狭い幅では両方は入らないので、期限があれば件数の代わりに残りの日数を出す
+  if (!i.root) return !i.folder ? [] : i.due === undefined ? [{ kind: "items", n: inFolder(z, i.path).length }] : [leftBadge(i.due, now, now > i.due)];
   if (o?.state === "PROJECT") {
     const s = staleOf(z, o);
     const out: Badge[] = [];
-    if (o.lease_until !== null) {
-      const days = Math.round((startOfDay(o.lease_until) - startOfDay(z.host.now())) / DAY);
-      out.push(s === "OVERDUE" ? { kind: "overdue", n: Math.max(0, -days) } : days <= 0 ? { kind: "today" } : { kind: "left", n: days });
-    }
+    if (o.lease_until !== null) out.push(leftBadge(o.lease_until, now, s === "OVERDUE"));
     if (s === "QUIET") out.push({ kind: "stale" });
     return out;
   }
@@ -352,6 +353,10 @@ export function badges(z: Zones, i: Item): Badge[] {
   return [];
 }
 const startOfDay = (ms: number): number => new Date(ms).setHours(0, 0, 0, 0);
+function leftBadge(due: number, now: number, over: boolean): Badge {
+  const days = Math.round((startOfDay(due) - startOfDay(now)) / DAY);
+  return over ? { kind: "overdue", n: Math.max(0, -days) } : days <= 0 ? { kind: "today" } : { kind: "left", n: days };
+}
 
 const EXT: Record<string, string> = { canvas: "layout-dashboard", base: "table", pdf: "file-text" };
 const IMAGE = new Set(["png", "jpg", "jpeg", "gif", "svg", "webp", "avif", "bmp"]);

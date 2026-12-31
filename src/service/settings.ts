@@ -2,6 +2,7 @@ import type { ZoneColors } from "../core/colors";
 import type { DateFormat } from "../core/dates";
 import { isTime, type Reminder } from "../core/remind";
 import { ZONES, type Zone } from "../core/types";
+import type { SubRecord } from "./subfolders";
 
 export type SortKey = "name" | "mtime" | "ctime" | "type" | "lease" | "energy" | "refs" | "archived";
 /** 手で並べた順。ids は識別子かパス。off は、ほかの並び順を選んでいる間 */
@@ -33,6 +34,8 @@ export interface Settings {
   /** Obsidian の外にも、パソコンの通知を出す */
   systemNotify: boolean;
   reminders: Reminder[];
+  /** 期限かリマインダーのあるサブフォルダ。リマインダーは、この鍵を obj に持つ */
+  subfolders: Record<string, SubRecord>;
   threshold: number;
   novelty: boolean;
   templateFolder: string;
@@ -63,7 +66,7 @@ export interface Settings {
 }
 export const DEFAULTS: Settings = {
   version: 1, setupDone: false, setupLater: false, paused: false, stripped: {}, unset: [], transparent: [], unmanaged: [], looseFolder: "", naming: "slug", leaseDays: 14, wipLimit: 0,
-  graceDays: 7, remind: true, remindDays: [3, 1, 0], remindTime: "09:00", remindOverdue: true, systemNotify: true, reminders: [], threshold: 200, novelty: true, templateFolder: "", pinDepth: 1, dehydrate: false, dehydrateDays: 30, autoPurgeDays: 0, gc: false,
+  graceDays: 7, remind: true, remindDays: [3, 1, 0], remindTime: "09:00", remindOverdue: true, systemNotify: true, reminders: [], subfolders: {}, threshold: 200, novelty: true, templateFolder: "", pinDepth: 1, dehydrate: false, dehydrateDays: 30, autoPurgeDays: 0, gc: false,
   zoneColors: true, colors: {}, zoneNotes: true, dateFormat: "auto", foldersFirst: true, openAfterCreate: true, homeAs: "none", treeFirst: false, autoPanel: true, treeFollow: true, treeRefs: false,
   signals: { recency: false, spread: false, compare: false }, views: {}, orders: {}, zoneOrder: [],
 };
@@ -85,6 +88,8 @@ export function readSettings(saved: unknown): Settings {
   if (!["none", "start", "always"].includes(s.homeAs)) s.homeAs = DEFAULTS.homeAs;
   s.leaseDays = Math.min(36500, Math.max(1, s.leaseDays));
   s.reminders = s.reminders.filter((r) => isMap(r) && typeof r.id === "string" && typeof r.obj === "string" && Number.isFinite(r.at));
+  s.subfolders = Object.fromEntries(Object.entries(s.subfolders).flatMap(([id, r]) =>
+    (isMap(r) && typeof r.path === "string" && r.path ? [[id, { path: r.path, ...(Number.isFinite(r.due) ? { due: r.due } : {}), ...(r.trashed === true ? { trashed: true } : {}) }]] : [])));
   s.stripped = Object.fromEntries(Object.entries(s.stripped).filter(([, p]) => typeof p === "string"));
   s.views = Object.fromEntries(Object.entries(s.views).filter(([, v]) => isMap(v)));
   s.orders = Object.fromEntries(Object.entries(s.orders).flatMap(([k, o]) => (isMap(o) && Array.isArray(o.ids) ? [[k, { ...o, ids: strings(o.ids) }]] : [])));
@@ -111,6 +116,14 @@ export function followPaths(s: Settings, from: string, to: string): boolean {
   for (const k of ["transparent", "unmanaged"] as const) s[k].forEach((p, i) => put(p, (v) => (s[k][i] = v)));
   for (const k of ["looseFolder", "templateFolder"] as const) put(s[k], (v) => (s[k] = v));
   for (const [id, p] of Object.entries(s.stripped)) put(p, (v) => (s.stripped[id] = v));
+  for (const [id, r] of Object.entries(s.subfolders)) put(r.path, (v) => {
+    r.path = v;
+    // 移った先に、行方の分からない古い記録が残っていれば、動いてきた方にまとめる
+    for (const [other, x] of Object.entries(s.subfolders)) if (other !== id && x.path === v) {
+      delete s.subfolders[other];
+      for (const m of s.reminders) if (m.obj === other) m.obj = id;
+    }
+  });
   return changed;
 }
 /** 手で並べた順の中を追いかける */

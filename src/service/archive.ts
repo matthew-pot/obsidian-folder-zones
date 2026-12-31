@@ -9,6 +9,7 @@ import { DAY, type Obj, type OpenState, type Outcome as Ending, type Pin, type P
 import { canonical, derivedId, hash } from "../core/util";
 import { create, joinNote, reasonOf, type GateInput, type Outcome } from "./moves";
 import { settlePlaces } from "./reconcile";
+import { dropPurged, emptiedBy } from "./subfolders";
 import { BAD_YAML, type Item, type Zones } from "./zones";
 
 export const PIN_LIMIT = 500;
@@ -347,6 +348,8 @@ export async function purge(z: Zones, o: Obj, erase: boolean): Promise<Outcome> 
 /** 安定し、今も採用されている PURGE だけを実行する。ここより前にファイルを消してはならない */
 export async function runPurges(z: Zones): Promise<void> {
   const left: PendingPurge[] = [];
+  const gone: string[] = [];
+  let ran = false;
   for (const p of pendingPurges(z)) {
     const s = z.engine.status(p.op);
     if (s === "rejected") continue;
@@ -354,6 +357,7 @@ export async function runPurges(z: Zones): Promise<void> {
       left.push(p);
       continue;
     }
+    ran = true;
     const o = z.model.get(p.obj);
     const path = z.path(p.obj);
     if (o && path && o.purged_at !== null) {
@@ -364,17 +368,22 @@ export async function runPurges(z: Zones): Promise<void> {
         return x ? x.purged_at === null : extname(f.path) === "md";
       }));
       if (strays) {
+        gone.push(...emptiedBy(z, target, (id) => p.ids.includes(id)));
         for (const id of p.ids) {
           const q = z.path(id);
           if (q && z.model.get(id)?.purged_at !== null) await z.host.trash(q);
         }
-      } else if (z.host.entry(target)) await z.host.trash(target);
+      } else if (z.host.entry(target)) {
+        await z.host.trash(target);
+        if (o.kind === "FOLDER") gone.push(target);
+      }
     }
     for (const id of p.ids) z.clearConflict(`missing:${id}`);
     if (p.erase && !(await erase(z, new Set(p.ids)))) left.push({ ...p, force: true });
   }
   savePurges(z, left);
   z.scan();
+  if (ran) dropPurged(z, gone);
   z.emit();
 }
 /** 管理外にしたものが中にあるか。あれば、フォルダごとは消せない */

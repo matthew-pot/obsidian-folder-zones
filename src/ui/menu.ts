@@ -5,7 +5,9 @@ import { dehydrate, rehydrate } from "../service/archive";
 import { staysInTrash, type Target } from "../service/moves";
 import type { Ctl } from "./ctl";
 import { mergeDialog, refactorDialog } from "./dialogs";
-import { RemindModal } from "./remind";
+import { canDue } from "../service/subfolders";
+import { editDue } from "./due";
+import { RemindModal, ofFolder, ofProject } from "./remind";
 import { ZONE_ICON, canAdd, locOf, type Loc, type Row } from "./places";
 
 export interface Action { title: string; icon: string; run: () => unknown; group?: string; danger?: boolean; off?: string }
@@ -86,8 +88,12 @@ export function actionsFor(ctl: Ctl, rows: Row[], loc: Loc | null, extra: { rena
   }
   if (one && o?.state === "PROJECT") {
     add("project", t("renew"), "calendar-plus", () => ctl.renew(o));
-    add("project", t("remind"), "alarm-clock", () => new RemindModal(ctl, o).open());
+    add("project", t("remind"), "alarm-clock", () => new RemindModal(ctl, ofProject(o)).open());
     if (z.path(o.id) && o.file === null) add("project", t("refactor"), "scissors", () => refactorDialog(ctl, o));
+  }
+  if (one && canDue(z, i)) {
+    add("project", t(i.due === undefined ? "due.set" : "due.change"), "calendar-plus", () => editDue(ctl, i));
+    add("project", t("remind"), "alarm-clock", () => new RemindModal(ctl, ofFolder(ctl, i)).open());
   }
   if (one && o && z.model.forkBase(o.id) && o.effective !== "ARCHIVE") add("project", t("mergeBack"), "git-merge", () => mergeDialog(ctl, o));
   if (one && o?.state === "ARCHIVE" && i.root) {

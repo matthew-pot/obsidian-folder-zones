@@ -8,6 +8,7 @@ import { uuid7, randomBytes, isBlank } from "../core/util";
 import { splitNote, tagsOf } from "../core/note";
 import { freeze, unfreeze } from "./archive";
 import { settlePlaces } from "./reconcile";
+import { dropPurged, markTrashed, unmarkTrashed } from "./subfolders";
 import { BAD_YAML, type Item, type Zones } from "./zones";
 
 export type Target =
@@ -200,6 +201,7 @@ export async function run(z: Zones, p: Plan, input: RunInput = {}): Promise<Outc
     case "delete": {
       await z.host.trash(it.path);
       z.scan();
+      if (it.folder) dropPurged(z, [it.path]);
       z.emit();
       return { ok: true };
     }
@@ -377,8 +379,15 @@ async function discard(z: Zones, it: Item): Promise<Outcome> {
     if (!reg.ok) return reg;
     targets.push(reg.id);
   }
+  const unmark = it.folder && !it.root ? markTrashed(z, it.path) : () => undefined;
   const r = await submit(z, targets.map((obj) => ({ type: "DISCARD", obj, args: {} })));
-  return r.ok ? { ok: true, undo: async () => (await submit(z, targets.map((obj) => ({ type: "RESTORE", obj, args: {} })))).ok } : r;
+  if (r.ok) return { ok: true, undo: async () => {
+    const back = (await submit(z, targets.map((obj) => ({ type: "RESTORE", obj, args: {} })))).ok;
+    if (back) unmark();
+    return back;
+  } };
+  unmark();
+  return r;
 }
 /** 参照している側の関係を外してから捨てる（§13.9） */
 export async function discardAnyway(z: Zones, it: Item): Promise<Outcome> {
@@ -417,10 +426,15 @@ export async function restore(z: Zones, o: Obj): Promise<Outcome> {
   // 戻す先のフォルダが凍結中か廃棄中なら、所属を外れて INBOX になっている。ファイルも外へ出す
   const now = z.model.get(o.id);
   const path = now ? z.place(now) : null;
+  const mark = path === null ? () => undefined : unmarkTrashed(z, path);
   if (now?.state === "INBOX" && o.state === "MEMBER" && path && z.scope(path, now.kind === "FOLDER").at === "top") {
     await z.move(path, z.freshFor(z.looseDir(), path, now.kind === "FOLDER"));
   }
-  return { ok: true, undo: async () => (await submit(z, [{ type: "DISCARD", obj: o.id, args: {} }])).ok };
+  return { ok: true, undo: async () => {
+    const back = (await submit(z, [{ type: "DISCARD", obj: o.id, args: {} }])).ok;
+    if (back) mark();
+    return back;
+  } };
 }
 /** ゴミ箱に並べる起点 */
 export function trashRoots(z: Zones): Obj[] {

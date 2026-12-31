@@ -3,11 +3,13 @@ import { COLORS, colorProps, isColorName, isHex, toHex, type ColorName } from ".
 import { DATE_FORMATS } from "../core/dates";
 import { isTime, parseDays } from "../core/remind";
 import { ZONES } from "../core/types";
-import { ZONE_NAME, day, paired, t, type Key } from "../i18n";
+import { ZONE_NAME, aside, day, paired, t, type Key } from "../i18n";
 import type { Settings } from "../service/settings";
 import { flatten } from "../service/setup";
+import { canDue, missingSubs, prune, recordOf } from "../service/subfolders";
 import type { Ctl } from "./ctl";
 import { exportDialog, stripDialog } from "./dialogs";
+import { pick } from "./modals";
 import { ZONE_ICON } from "./places";
 import { systemNotice } from "./remind";
 import { lines } from "./setup";
@@ -191,6 +193,26 @@ export class SettingsTab extends PluginSettingTab {
       s.systemNotify = v;
       void save();
     })));
+
+    // 行方の分からないサブフォルダの期限。選び直すか、消すかは利用者が決める
+    if (ctl) for (const x of missingSubs(ctl.z)) add(x.path + (x.due === undefined ? "" : aside(day(x.due))), t("lost.d"), (row) => void row.addButton((b) => b.setButtonText(t("lost.pick")).onClick(async () => {
+      const free = ctl.z.host.list().flatMap((f) => (f.folder ? (ctl.z.item(f) ?? []) : [])).filter((i) => canDue(ctl.z, i) && !recordOf(s, i.path));
+      const path = await pick(this.app, free.map((i) => ({ label: i.name, detail: i.path, value: i.path })), t("lost.pick"));
+      const now = s.subfolders[x.id];
+      if (path === null || !now) return;
+      now.path = path;
+      await save();
+      this.redraw();
+    })).addButton((b) => {
+      b.setButtonText(t("delete")).onClick(async () => {
+        delete s.subfolders[x.id];
+        s.reminders = s.reminders.filter((r) => r.obj !== x.id);
+        prune(s);
+        await save();
+        this.redraw();
+      });
+      danger(b);
+    }));
 
     head("set.archive");
     num("pinDepth", "set.pinDepth", 0, 3);
