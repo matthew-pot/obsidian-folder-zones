@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 (2027-01-01)
+
+- The Japanese description of Areas no longer suggests that nothing in it can have a deadline. Other languages are unchanged.
+
 ## 0.2.0 (2027-01-01)
 
 - Give a subfolder its own deadline and reminders, separate from its main folder. It works at any depth in Projects, Areas, Resources and Unsorted: right-click the subfolder, or use the details in the side panel. The date and the days left appear next to its name, and it can be later than the deadline of the main folder.

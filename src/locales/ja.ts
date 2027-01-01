@@ -8,7 +8,7 @@ export const JA: Texts = {
   "sep.paren": "（{x}）",
   // ゾーンの説明。表記は言語にかかわらず英語
   "zone.projects": "終了条件と期限のある取り組み",
-  "zone.areas": "期限を決めず、責任を持ち続ける領域",
+  "zone.areas": "終わりを決めず、責任を持ち続ける領域",
   "zone.resources": "役立つ資料と関心事",
   "zone.archives": "終えたもの、休止したもの",
   "zone.unsorted": "まだ分類していないフォルダとノート",
